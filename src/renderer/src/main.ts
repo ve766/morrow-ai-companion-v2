@@ -5,6 +5,9 @@ import type { MemoryRecord, MemoryRevisionRecord } from '../../memory/memory-dom
 import { initializeBackup } from './backup-ui'
 import { initializePendingPanel } from './pending-ui'
 import { initializeShell } from './shell-ui'
+import { initializeContextRail } from './context-rail'
+import { initializeOverlays } from './overlays'
+import { initializePages } from './pages-ui'
 import { buildMemoryTimeline } from '../../memory/memory-timeline'
 import { createRequestGuard } from '../../security/request-guard'
 import { initializeGoals } from './goals-ui'
@@ -337,3 +340,6 @@ initializeReminders()
 initializeCompanion()
 initializeBackup()
 initializePendingPanel()
+initializeContextRail()
+initializeOverlays()
+initializePages()

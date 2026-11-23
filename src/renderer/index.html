@@ -9,21 +9,31 @@
   </head>
   <body>
     <div id="app" class="app-shell">
-      <aside class="sidebar">
+      <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-brand">
-          <span class="brand-mark" aria-hidden="true">M</span>
-          <div><strong>MORROW</strong><small>本机 · 持续 · 可追溯</small></div>
+          <button type="button" class="brand-link" data-nav-home aria-label="回到对话页">
+            <span class="brand-mark" aria-hidden="true">M</span>
+            <div><strong>MORROW</strong><small>本机 · 持续 · 可追溯</small></div>
+          </button>
         </div>
         <div class="profile-chip">
           <div class="profile-avatar" aria-hidden="true">M</div>
           <div><strong>我的 Morrow</strong><small>只保存在这台电脑上</small></div>
         </div>
+        <button id="new-discourse" class="button button-primary new-discourse-button" type="button">＋ 新建对话</button>
         <nav class="nav-list" aria-label="主导航">
           <button class="nav-item active" data-view="chat" aria-current="page"><span class="nav-glyph" aria-hidden="true">◌</span><span>对话</span></button>
-          <button class="nav-item" data-view="memory"><span class="nav-glyph" aria-hidden="true">▤</span><span>记忆与来源</span></button>
-          <button class="nav-item" data-view="goals"><span class="nav-glyph" aria-hidden="true">◷</span><span>目标与提醒</span></button>
-          <button class="nav-item" data-view="settings"><span class="nav-glyph" aria-hidden="true">⚙</span><span>设置与备份</span></button>
+          <button class="nav-item" data-view="work"><span class="nav-glyph" aria-hidden="true">◷</span><span>目标与提醒</span></button>
+          <button class="nav-item" data-view="history"><span class="nav-glyph" aria-hidden="true">⧉</span><span>对话历史</span></button>
+          <button class="nav-item" data-view="memory"><span class="nav-glyph" aria-hidden="true">▤</span><span>记忆海洋</span></button>
+          <button class="nav-item" data-view="personality"><span class="nav-glyph" aria-hidden="true">◈</span><span>人格</span></button>
+          <button class="nav-item" data-view="settings"><span class="nav-glyph" aria-hidden="true">⚙</span><span>设置</span></button>
         </nav>
+        <div class="sidebar-utilities">
+          <button id="global-search-trigger" class="button button-quiet button-small" type="button" aria-haspopup="dialog">🔍 全局搜索 <kbd>Ctrl K</kbd></button>
+          <button id="notifications-trigger" class="button button-quiet button-small" type="button" aria-haspopup="true">🔔 通知<span id="notifications-count" class="notifications-count" hidden></span></button>
+          <button id="account-trigger" class="button button-quiet button-small" type="button" aria-haspopup="true">👤 账户</button>
+        </div>
         <div class="sidebar-foot">
           <span id="runtime-status">正在检查本地存储…</span>
           <span id="app-version"></span>
@@ -161,8 +171,8 @@
           </section>
         </section>
 
-        <!-- 目标视图：目标/授权/提醒。 -->
-        <section class="view" data-view="goals" id="goals-view">
+        <!-- Work 视图（原目标视图）：目标/授权/提醒，作为中央 Work 主页面。 -->
+        <section class="view" data-view="work" id="work-view">
           <section class="goal-section panel" aria-labelledby="goal-heading">
             <div class="section-heading">
               <div>
@@ -266,8 +276,161 @@
           </section>
         </section>
 
-        <!-- 设置视图：Provider/认知/备份。配置与安全集中在这里，不挤占陪伴界面。 -->
+        <!-- 设置视图：中央主页面，内部分类导航。Provider 卡已迁至 Models/Providers 中央管理页。 -->
         <section class="view" data-view="settings" id="settings-view">
+          <div class="settings-layout">
+            <nav class="settings-nav" aria-label="设置分类">
+              <button class="settings-nav-item active" data-settings-section="general" type="button" aria-current="true">通用</button>
+              <button class="settings-nav-item" data-settings-section="appearance" type="button">外观</button>
+              <button class="settings-nav-item" data-settings-section="models" type="button">模型</button>
+              <button class="settings-nav-item" data-settings-section="providers" type="button">服务接入</button>
+              <button class="settings-nav-item" data-settings-section="memory" type="button">记忆</button>
+              <button class="settings-nav-item" data-settings-section="privacy" type="button">隐私与安全</button>
+              <button class="settings-nav-item" data-settings-section="notifications" type="button">通知</button>
+              <button class="settings-nav-item" data-settings-section="shortcuts" type="button">快捷键</button>
+              <button class="settings-nav-item" data-settings-section="data" type="button">数据与备份</button>
+              <button class="settings-nav-item" data-settings-section="about" type="button">关于</button>
+            </nav>
+            <div class="settings-content" id="settings-content">
+              <!-- General：认知核心（原 settings 认知表单迁入） -->
+              <div class="settings-section active" data-settings-section="general" id="settings-section-general">
+                <form id="cognitive-settings-form" class="cognitive-settings panel">
+                  <div class="section-heading">
+                    <div>
+                      <p class="eyebrow">COGNITIVE CORE</p>
+                      <h2>本地认知与感受计算</h2>
+                    </div>
+                  </div>
+                  <label class="companion-toggle"><input id="cognitive-enabled" name="enabled" type="checkbox" disabled /><span>启用本地认知与感受计算（默认关闭）</span></label>
+                  <p id="cognitive-settings-status" class="companion-feedback" role="status" aria-live="polite">本地认知默认关闭；关闭时不会运行分析、保存认知记录或注入状态提示。启用前会说明保存在本机的结构化状态、对提示与 token 用量的影响，以及它不代表真实感受或意识。每次 DeepSeek 发送仍需单独确认；本地计算不联网、不增加模型调用。</p>
+                  <div id="cognitive-state-summary" class="cognitive-state" aria-live="polite">状态加载中……</div>
+                  <div class="companion-actions">
+                    <button id="cognitive-settings-save" class="button button-secondary button-small" type="submit" disabled>保存认知设置</button>
+                    <button id="cognitive-clear" class="button button-danger button-small" type="button" disabled>清空认知记录</button>
+                  </div>
+                </form>
+              </div>
+              <!-- Appearance：真实主题切换（body data-theme） -->
+              <div class="settings-section hidden" data-settings-section="appearance" id="settings-section-appearance">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">APPEARANCE</p><h2>外观</h2></div></div>
+                  <fieldset class="appearance-fieldset">
+                    <legend>主题</legend>
+                    <label class="companion-toggle"><input type="radio" name="appearance-theme" value="system" checked /><span>跟随系统</span></label>
+                    <label class="companion-toggle"><input type="radio" name="appearance-theme" value="dark" /><span>深色</span></label>
+                    <label class="companion-toggle"><input type="radio" name="appearance-theme" value="light" /><span>浅色</span></label>
+                  </fieldset>
+                  <p class="feedback">主题即时生效并保存在本机；应用颜色方案只影响本地界面显示。</p>
+                </section>
+              </div>
+              <!-- Models / Providers：中央管理页入口（内部导航，不复制页面） -->
+              <div class="settings-section hidden" data-settings-section="models" id="settings-section-models">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">MODELS</p><h2>模型</h2></div></div>
+                  <p class="feedback">云模型连接管理在独立的“模型”页面。</p>
+                  <button class="button button-primary button-small" type="button" data-open-view="models">打开模型管理页</button>
+                </section>
+              </div>
+              <div class="settings-section hidden" data-settings-section="providers" id="settings-section-providers">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">PROVIDERS</p><h2>服务接入</h2></div></div>
+                  <p class="feedback">本地 OpenAI 兼容服务管理在独立的“服务接入”页面。</p>
+                  <button class="button button-primary button-small" type="button" data-open-view="providers">打开服务接入页</button>
+                </section>
+              </div>
+              <!-- Memory：入口与说明（真实页面是“记忆海洋”） -->
+              <div class="settings-section hidden" data-settings-section="memory" id="settings-section-memory">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">MEMORY</p><h2>记忆</h2></div></div>
+                  <p class="feedback">记忆的保存、搜索与撤销都在“记忆海洋”页面完成；这里提供记忆相关偏好。</p>
+                  <p class="feedback">敏感级别记忆默认不会发送给云模型，每次发送前都会在系统确认弹窗中显示实际正文。</p>
+                  <button class="button button-primary button-small" type="button" data-open-view="memory">打开记忆海洋</button>
+                </section>
+              </div>
+              <!-- Privacy & Safety：真实读取当前安全开关状态 -->
+              <div class="settings-section hidden" data-settings-section="privacy" id="settings-section-privacy">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">PRIVACY &amp; SAFETY</p><h2>隐私与安全</h2></div></div>
+                  <ul class="privacy-facts">
+                    <li>API 密钥使用系统安全存储加密保存，不进入数据库明文。</li>
+                    <li>每次云端请求都会弹出系统级确认，显示实际发送的消息与记忆正文。</li>
+                    <li>默认排除“敏感”级别记忆；发送前可逐次改变。</li>
+                    <li>无遥测；数据只保存在本机应用数据目录。</li>
+                  </ul>
+                  <p id="privacy-provider-state" class="feedback" role="status">正在读取当前 Provider 状态…</p>
+                </section>
+              </div>
+              <!-- Notifications：真实提醒控制入口 -->
+              <div class="settings-section hidden" data-settings-section="notifications" id="settings-section-notifications">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">NOTIFICATIONS</p><h2>通知</h2></div></div>
+                  <p class="feedback">提醒的完整设置在“目标与提醒”（Work）页；这里是快捷控制，动作真实执行。</p>
+                  <div class="reminder-actions">
+                    <button id="settings-mute-reminders" class="button button-secondary button-small" type="button">静音一小时</button>
+                    <button id="settings-unmute-reminders" class="button button-secondary button-small" type="button">取消静音</button>
+                  </div>
+                  <p id="settings-notifications-state" class="feedback" role="status">正在读取提醒状态…</p>
+                </section>
+              </div>
+              <!-- Shortcuts：真实注册的快捷键清单 -->
+              <div class="settings-section hidden" data-settings-section="shortcuts" id="settings-section-shortcuts">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">SHORTCUTS</p><h2>快捷键</h2></div></div>
+                  <table class="shortcut-table">
+                    <thead><tr><th scope="col">快捷键</th><th scope="col">功能</th></tr></thead>
+                    <tbody>
+                      <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>打开全局搜索浮层</td></tr>
+                      <tr><td><kbd>Ctrl</kbd> <kbd>N</kbd></td><td>新建对话</td></tr>
+                      <tr><td><kbd>Esc</kbd></td><td>关闭浮层 / 弹窗 / 右侧详情</td></tr>
+                    </tbody>
+                  </table>
+                </section>
+              </div>
+              <!-- Data & Backup：原备份面板迁入 -->
+              <div class="settings-section hidden" data-settings-section="data" id="settings-section-data">
+                <section id="backup-section" class="panel" aria-labelledby="backup-heading">
+                  <div class="section-heading">
+                    <div>
+                      <p class="eyebrow">BACKUP</p>
+                      <h2 id="backup-heading">本地备份与恢复</h2>
+                      <p class="section-subtitle">备份只写入你选择的本地文件夹；不包含 API 密钥、日志或临时文件。</p>
+                    </div>
+                  </div>
+                  <div class="reminder-actions" aria-label="备份操作">
+                    <button id="backup-export" class="button button-primary button-small" type="button">导出备份到本地文件夹</button>
+                    <button id="backup-preview" class="button button-secondary button-small" type="button">选择备份并预览</button>
+                  </div>
+                  <div id="backup-preview-card" class="backup-preview-card" hidden>
+                    <div class="cognitive-state" id="backup-preview-summary" aria-live="polite"></div>
+                    <label class="companion-toggle" id="backup-ack-row" hidden>
+                      <input id="backup-ack-journal" type="checkbox" />
+                      <span>我了解该备份不含删除记录：备份之前删除或撤销的内容可能在恢复后重新出现。</span>
+                    </label>
+                    <div class="reminder-actions">
+                      <button id="backup-restore-confirm" class="button button-danger button-small" type="button" disabled>确认恢复（替换当前数据并重启应用）</button>
+                      <button id="backup-restore-cancel" class="button button-secondary button-small" type="button">取消</button>
+                    </div>
+                  </div>
+                  <p id="backup-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+                </section>
+              </div>
+              <!-- About：真实版本信息 -->
+              <div class="settings-section hidden" data-settings-section="about" id="settings-section-about">
+                <section class="panel">
+                  <div class="section-heading"><div><p class="eyebrow">ABOUT</p><h2>关于 Morrow</h2></div></div>
+                  <ul class="privacy-facts">
+                    <li id="about-version">版本信息加载中…</li>
+                    <li>本机优先：数据只保存在此 Windows 用户的应用数据目录。</li>
+                    <li>所有内部状态都是可检查的计算数据，不代表主观意识。</li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Models 中央管理页：DeepSeek 云模型连接（原 settings provider 卡迁入，ID 全部保留） -->
+        <section class="view" data-view="models" id="models-view">
           <div class="provider-panel panel" id="provider-card">
             <div class="section-heading">
               <div>
@@ -294,13 +457,29 @@
             <p id="provider-feedback" class="companion-feedback" role="status" aria-live="polite" hidden></p>
           </div>
 
+          <!-- 本地 Provider 快速状态（完整管理在 Providers 页） -->
+          <section class="panel" aria-labelledby="models-local-heading">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">LOCAL PROVIDER</p>
+                <h2 id="models-local-heading">本地模型状态</h2>
+              </div>
+              <span id="local-provider-status" class="status-pill">未配置</span>
+            </div>
+            <p class="companion-disclosure">本地 OpenAI 兼容服务（llama.cpp server、LM Studio、Ollama）的连接与启停在“服务接入”页管理。</p>
+            <button class="button button-secondary button-small" type="button" data-open-view="providers">打开服务接入页</button>
+          </section>
+        </section>
+
+        <!-- Providers 中央管理页：本地 OpenAI 兼容服务（原 settings local-provider 卡迁入，ID 全部保留） -->
+        <section class="view" data-view="providers" id="providers-view">
           <div class="provider-panel panel" id="local-provider-card">
             <div class="section-heading">
               <div>
                 <p class="eyebrow">LOCAL PROVIDER</p>
                 <h2>本地模型（OpenAI 兼容）</h2>
               </div>
-              <span id="local-provider-status" class="status-pill">未配置</span>
+              <span id="local-provider-status-primary" class="status-pill">未配置</span>
             </div>
             <p class="companion-disclosure">连接本机的 OpenAI 兼容服务（如 llama.cpp server、LM Studio、Ollama）。端点必须是本机回环地址（127.0.0.1 或 localhost），请求不会离开本机、不产生 API 费用。启用后，对话会优先使用本地模型；每次发送前仍会显示精确请求并单独确认。</p>
             <form id="local-provider-form" class="provider-form">
@@ -319,47 +498,83 @@
             </form>
             <p id="local-provider-feedback" class="companion-feedback" role="status" aria-live="polite" hidden></p>
           </div>
+        </section>
 
-          <form id="cognitive-settings-form" class="cognitive-settings panel">
+        <!-- Discourse History 中央页：完整历史列表 + 搜索/筛选/重命名/收藏/删除（删除走居中确认弹窗） -->
+        <section class="view" data-view="history" id="history-view">
+          <section class="panel" aria-labelledby="history-heading">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">COGNITIVE CORE</p>
-                <h2>本地认知与感受计算</h2>
+                <p class="eyebrow">DISCOURSE HISTORY</p>
+                <h2 id="history-heading">对话历史</h2>
               </div>
+              <button id="history-refresh" class="button button-quiet button-small" type="button">刷新</button>
             </div>
-            <label class="companion-toggle"><input id="cognitive-enabled" name="enabled" type="checkbox" disabled /><span>启用本地认知与感受计算（默认关闭）</span></label>
-            <p id="cognitive-settings-status" class="companion-feedback" role="status" aria-live="polite">本地认知默认关闭；关闭时不会运行分析、保存认知记录或注入状态提示。启用前会说明保存在本机的结构化状态、对提示与 token 用量的影响，以及它不代表真实感受或意识。每次 DeepSeek 发送仍需单独确认；本地计算不联网、不增加模型调用。</p>
-            <div id="cognitive-state-summary" class="cognitive-state" aria-live="polite">状态加载中……</div>
-            <div class="companion-actions">
-              <button id="cognitive-settings-save" class="button button-secondary button-small" type="submit" disabled>保存认知设置</button>
-              <button id="cognitive-clear" class="button button-danger button-small" type="button" disabled>清空认知记录</button>
-            </div>
-          </form>
+            <form id="history-search-form" class="search-form">
+              <label class="visually-hidden" for="history-search-query">搜索对话历史</label>
+              <input id="history-search-query" name="query" type="search" maxlength="256" placeholder="搜索对话标题…" />
+              <button class="button button-secondary" type="submit">搜索</button>
+              <button id="history-clear-search" class="button button-quiet" type="button">显示全部</button>
+              <select id="history-filter" aria-label="筛选">
+                <option value="all">全部</option>
+                <option value="favorites">仅收藏</option>
+              </select>
+            </form>
+            <p id="history-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+            <div id="history-list" class="history-list" aria-live="polite" aria-busy="false"></div>
+            <p id="history-empty" class="feedback" hidden>还没有本地对话记录。</p>
+          </section>
+        </section>
 
-          <section id="backup-section" class="panel" aria-labelledby="backup-heading">
+        <!-- Personality 中央页：完整人格管理。维度详情在右侧打开。 -->
+        <section class="view" data-view="personality" id="personality-view">
+          <section class="panel" aria-labelledby="personality-heading">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">BACKUP</p>
-                <h2 id="backup-heading">本地备份与恢复</h2>
-                <p class="section-subtitle">备份只写入你选择的本地文件夹；不包含 API 密钥、日志或临时文件。</p>
+                <p class="eyebrow">PERSONALITY</p>
+                <h2 id="personality-heading">人格与沟通风格</h2>
               </div>
+              <span id="personality-page-version" class="meta-item"></span>
             </div>
-            <div class="reminder-actions" aria-label="备份操作">
-              <button id="backup-export" class="button button-primary button-small" type="button">导出备份到本地文件夹</button>
-              <button id="backup-preview" class="button button-secondary button-small" type="button">选择备份并预览</button>
+            <p class="companion-disclosure">这些是可检查、可撤回的用户偏好，不是模型自行学习的规则。固定安全与隐私原则始终优先。点击任一维度可在右侧查看它的历史与来源。</p>
+            <div class="personality-dimension-grid" id="personality-dimension-grid">
+              <button class="personality-dimension-card" type="button" data-dimension="warmth"><span class="dimension-name">温和程度</span><output id="pd-warmth-value">–</output></button>
+              <button class="personality-dimension-card" type="button" data-dimension="directness"><span class="dimension-name">直接程度</span><output id="pd-directness-value">–</output></button>
+              <button class="personality-dimension-card" type="button" data-dimension="humor"><span class="dimension-name">幽默程度</span><output id="pd-humor-value">–</output></button>
+              <button class="personality-dimension-card" type="button" data-dimension="disagreementStyle"><span class="dimension-name">不同意见表达</span><output id="pd-disagreement-value">–</output></button>
             </div>
-            <div id="backup-preview-card" class="backup-preview-card" hidden>
-              <div class="cognitive-state" id="backup-preview-summary" aria-live="polite"></div>
-              <label class="companion-toggle" id="backup-ack-row" hidden>
-                <input id="backup-ack-journal" type="checkbox" />
-                <span>我了解该备份不含删除记录：备份之前删除或撤销的内容可能在恢复后重新出现。</span>
+            <form id="personality-page-form" class="personality-form">
+              <label for="pp-warmth">温和程度 <output id="pp-warmth-value">55</output>
+                <input id="pp-warmth" name="warmth" type="range" min="0" max="100" step="1" />
               </label>
-              <div class="reminder-actions">
-                <button id="backup-restore-confirm" class="button button-danger button-small" type="button" disabled>确认恢复（替换当前数据并重启应用）</button>
-                <button id="backup-restore-cancel" class="button button-secondary button-small" type="button">取消</button>
+              <label for="pp-directness">直接程度 <output id="pp-directness-value">65</output>
+                <input id="pp-directness" name="directness" type="range" min="0" max="100" step="1" />
+              </label>
+              <label for="pp-humor">幽默程度 <output id="pp-humor-value">20</output>
+                <input id="pp-humor" name="humor" type="range" min="0" max="100" step="1" />
+              </label>
+              <label for="pp-disagreement">不同意见的表达方式
+                <select id="pp-disagreement" name="disagreementStyle">
+                  <option value="gentle">委婉</option>
+                  <option value="balanced">平衡</option>
+                  <option value="direct">直接</option>
+                </select>
+              </label>
+              <label for="pp-rules">你明确设定的沟通偏好
+                <textarea id="pp-rules" name="systemRules" maxlength="1500" rows="3" placeholder="例如：优先简洁回答；有不确定性时直说。"></textarea>
+              </label>
+              <div class="companion-actions">
+                <button class="button button-primary button-small" type="submit">保存新版本</button>
+                <span id="personality-page-save-state" class="meta-item" role="status"></span>
               </div>
-            </div>
-            <p id="backup-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+            </form>
+            <details class="personality-panel">
+              <summary>人格版本历史与成长</summary>
+              <ol id="personality-page-history" class="personality-history"></ol>
+              <div class="reminder-actions">
+                <button id="personality-growth-rollback" class="button button-secondary button-small" type="button">回滚最近一次成长调整</button>
+              </div>
+            </details>
           </section>
         </section>
 
@@ -367,8 +582,57 @@
           <span>数据只保存在此 Windows 用户的应用数据目录</span>
           <span>默认本机保存 · DeepSeek 请求逐次授权 · 无遥测 · 所有内部状态都是可检查的计算数据，不代表主观意识</span>
         </footer>
-      </main>
-    </div>
+        </main>
+
+        <!-- C. 右侧：上下文辅助区。只承载当前工作相关辅助信息与 Morrow 内部状态；不是通用页面容器。 -->
+        <aside class="context-rail" id="context-rail" aria-label="上下文辅助区">
+          <div class="context-rail-header">
+            <h2>Morrow 状态</h2>
+            <button id="context-rail-collapse" class="button button-quiet button-small" type="button" title="折叠/展开辅助区" aria-expanded="true">⇥</button>
+          </div>
+          <!-- 默认六节内容 -->
+          <div class="context-rail-default" id="context-rail-default">
+            <section class="context-card" aria-labelledby="cr-working-memory">
+              <h3 id="cr-working-memory">工作记忆</h3>
+              <ul id="cr-working-memory-list" class="context-list"><li class="context-muted">加载中…</li></ul>
+            </section>
+            <section class="context-card" aria-labelledby="cr-emotional-state">
+              <h3 id="cr-emotional-state">情绪状态</h3>
+              <div id="cr-emotional-state-body" class="context-body">加载中…</div>
+              <button id="cr-emotion-detail-open" class="button button-quiet button-small" type="button">情绪详情</button>
+            </section>
+            <section class="context-card" aria-labelledby="cr-personality-summary">
+              <h3 id="cr-personality-summary">人格摘要</h3>
+              <div id="cr-personality-summary-body" class="context-body">加载中…</div>
+            </section>
+            <section class="context-card" aria-labelledby="cr-interests">
+              <h3 id="cr-interests">活跃兴趣</h3>
+              <ul id="cr-interests-list" class="context-list"><li class="context-muted">加载中…</li></ul>
+            </section>
+            <section class="context-card" aria-labelledby="cr-reflection">
+              <h3 id="cr-reflection">反思</h3>
+              <ul id="cr-reflection-list" class="context-list"><li class="context-muted">加载中…</li></ul>
+            </section>
+            <section class="context-card" aria-labelledby="cr-cognitive-activity">
+              <h3 id="cr-cognitive-activity">认知活动</h3>
+              <div id="cr-cognitive-activity-body" class="context-body">加载中…</div>
+            </section>
+          </div>
+          <!-- 详情抽屉：单条记忆/情绪/人格维度/消息详情。有明确关闭行为，关闭后恢复默认内容。 -->
+          <div class="context-rail-detail" id="context-rail-detail" hidden>
+            <div class="context-rail-detail-header">
+              <button id="context-detail-close" class="button button-quiet button-small" type="button" title="关闭详情（Esc）">← 返回</button>
+              <h3 id="context-detail-title">详情</h3>
+            </div>
+            <div id="context-detail-body" class="context-rail-detail-body"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 弹层与 Toast 容器（统一层级：dialog > popover > toast） -->
+      <div id="overlay-root"></div>
+      <div id="popover-root"></div>
+      <div id="toast-root" class="toast-root" aria-live="polite"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

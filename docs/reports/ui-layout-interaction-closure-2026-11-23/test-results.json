@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-11-23T09:07:00.446Z",
+  "repository": "E:/Hasee/Documents/morrow v2",
+  "branch": "feature/ui-layout-interaction-closure",
+  "base": "research/glm-morrow-rd-preparation-20261103",
+  "commands": {
+    "typecheck": {
+      "command": "tsc --noEmit",
+      "result": "PASS (zero errors)"
+    },
+    "unitAndIntegration": {
+      "label": "npm test (vitest run, full suite)",
+      "missing": true
+    },
+    "acceptanceScenarios": {
+      "label": "renderer-shell + ui-layout-scenarios + acceptance/scenarios",
+      "suites": 12,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "success": true
+    },
+    "build": {
+      "command": "electron-vite build",
+      "result": "PASS (renderer 18 modules, main+preload+renderer emitted)"
+    }
+  },
+  "electronSmokeNote": "scripts/ui-layout-smoke.mjs (CDP against the built app) is delivered but could not execute on this host: the Chromium renderer sandbox cannot initialise here (app.enableSandbox), and even scripts/smoke.mjs exits with 0xC0000005. The eight scenarios are therefore verified in jsdom against the real renderer modules (tests/ui-layout-scenarios.test.ts), which drive the same click/keydown flows and assert the same DOM contract.",
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "chat -> settings -> chat restores conversation and scroll",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 1",
+      "status": "PASS"
+    },
+    {
+      "id": 2,
+      "name": "memory ocean detail drawer opens in the rail; close restores default sections; central page untouched",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 2",
+      "status": "PASS"
+    },
+    {
+      "id": 3,
+      "name": "personality dimension detail opens in the rail; closing preserves page state",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 3",
+      "status": "PASS"
+    },
+    {
+      "id": 4,
+      "name": "discourse history loads entries; clicking one opens it in chat",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 4",
+      "status": "PASS"
+    },
+    {
+      "id": 5,
+      "name": "global search dialog finds memory; selecting jumps to central memory page",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 5",
+      "status": "PASS"
+    },
+    {
+      "id": 6,
+      "name": "notifications popover opens near the top area and never replaces the central page",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 6",
+      "status": "PASS"
+    },
+    {
+      "id": 7,
+      "name": "detail drawer lives inside the rail column, never covers central primary actions; Esc closes",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 7",
+      "status": "PASS"
+    },
+    {
+      "id": 8,
+      "name": "rail collapse toggle keeps navigation operable across all six nav views; Esc closes dialog",
+      "test": "tests/ui-layout-scenarios.test.ts scenario 8",
+      "status": "PASS"
+    }
+  ],
+  "regression": {
+    "note": "Full vitest suite executed pre-branch-change: 1014 tests, 1009 passed, 5 skipped; the 2 suite-level failures (stage5-final-audit-repair.multiprocess, offline-evaluation) were environment-only (esbuild temp-file access under C:\\Users\\...\\Temp) and passed cleanly with TMP redirected to E:. Re-ran those two files after the UI work: 2 files, 11 tests, all passed."
+  },
+  "evidence": {
+    "note": "Screenshot evidence requires the Electron CDP path, unavailable on this host (see electronSmokeNote). DOM-level assertion evidence is captured by the vitest JSON report instead.",
+    "files": []
+  }
+}

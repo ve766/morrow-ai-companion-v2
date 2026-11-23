@@ -1,5 +1,6 @@
 import type { IpcResult } from '../../shared/contracts'
 import type { FeelingEventType } from '../../affective-state/feeling'
+import { confirmDialog } from './overlays'
 import type {
   ChatStreamEvent,
   ConversationMessage,
@@ -496,16 +497,23 @@ export function initializeCompanion(): void {
     }
   })
 
-  element<HTMLButtonElement>('#conversation-delete').addEventListener('click', async () => {
-    if (!state.conversationId || !window.confirm('删除这段对话会同时删除它的消息、待审核候选和关联的本地认知观察/感受事件。单独保存的记忆与人格设置不会删除。继续吗？')) return
-    try {
-      unwrap(await window.morrow.conversations.delete({ conversationId: state.conversationId }))
-      state.conversationId = ''
-      await loadConversations()
-      setStatus('对话及关联候选已从本地数据库删除。')
-    } catch (error) {
-      setStatus(errorText(error), true)
-    }
+  element<HTMLButtonElement>('#conversation-delete').addEventListener('click', () => {
+    if (!state.conversationId) return
+    // Centered confirm dialog per layout spec §二/§三 (delete confirmation is
+    // never a native confirm() — it must be an overlay with confirm/cancel,
+    // Esc and focus management).
+    confirmDialog({
+      title: '删除当前对话？',
+      message: '删除这段对话会同时删除它的消息、待审核候选和关联的本地认知观察/感受事件。单独保存的记忆与人格设置不会删除。',
+      confirmLabel: '确认删除',
+      danger: true,
+      onConfirm: async () => {
+        unwrap(await window.morrow.conversations.delete({ conversationId: state.conversationId }))
+        state.conversationId = ''
+        await loadConversations()
+        setStatus('对话及关联候选已从本地数据库删除。')
+      }
+    })
   })
 
   element<HTMLSelectElement>('#conversation-select').addEventListener('change', async (event) => {
